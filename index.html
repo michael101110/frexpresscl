@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRExpressCL — Mantenimiento Vehicular en Chile</title>
+  <meta name="description" content="Sitio informativo sobre mantenimiento y cuidado de vehículos en Chile. Sin publicidad, sin recolección de datos. Solo información útil para conductores chilenos." />
+  <meta name="robots" content="index, follow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:    #0F2A3F;
+      --navy2:   #163650;
+      --amber:   #F5A623;
+      --amber2:  #E09010;
+      --cream:   #F8F6F2;
+      --gray:    #6B7B8A;
+      --light:   #E8E4DC;
+      --white:   #ffffff;
+      --red:     #C0392B;
+      --green:   #1A7A4A;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--navy);
+      line-height: 1.65;
+      font-size: 16px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--navy);
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 62px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 1.55rem;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--white); }
+    .nav-links {
+      display: flex; gap: 0.2rem; list-style: none;
+    }
+    .nav-links a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      padding: 0.4rem 0.75rem;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+      letter-spacing: 0.02em;
+    }
+    .nav-links a:hover { background: rgba(245,166,35,0.15); color: var(--amber); }
+
+    /* ── HERO ── */
+    .hero {
+      background: var(--navy);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      min-height: 520px;
+      padding: 4rem 4rem 3rem;
+      gap: 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 28px,
+        rgba(245,166,35,0.03) 28px,
+        rgba(245,166,35,0.03) 30px
+      );
+    }
+    .hero-text { position: relative; }
+    .hero-eyebrow {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: var(--amber);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 5vw, 3.8rem);
+      color: var(--white);
+      line-height: 1.05;
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--amber);
+    }
+    .hero-sub {
+      color: rgba(255,255,255,0.68);
+      font-size: 1.05rem;
+      max-width: 420px;
+      margin-bottom: 2rem;
+      line-height: 1.6;
+    }
+    .badge-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+    .badge {
+      background: rgba(245,166,35,0.12);
+      border: 1px solid rgba(245,166,35,0.3);
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── SPEEDOMETER SVG ── */
+    .hero-visual { display: flex; justify-content: center; align-items: center; position: relative; }
+    .speedo-wrap {
+      width: 280px; height: 280px;
+      position: relative;
+    }
+    .speedo-svg { width: 100%; height: 100%; }
+    .needle {
+      transform-origin: 140px 155px;
+      animation: sweep 3.5s cubic-bezier(0.4,0,0.2,1) forwards;
+    }
+    @keyframes sweep {
+      0%   { transform: rotate(-115deg); }
+      60%  { transform: rotate(40deg); }
+      80%  { transform: rotate(20deg); }
+      100% { transform: rotate(28deg); }
+    }
+    .speedo-label {
+      position: absolute; bottom: 30px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* ── AVISO INFORMATIVO ── */
+    .aviso-info {
+      background: var(--amber);
+      padding: 0.75rem 2rem;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.02em;
+    }
+    .aviso-info a { color: var(--navy); text-decoration: underline; }
+
+    /* ── SECCIONES GENERALES ── */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    .section-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--amber2);
+      margin-bottom: 0.6rem;
+    }
+    h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.9rem, 3.5vw, 2.7rem);
+      color: var(--navy);
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .lead {
+      color: var(--gray);
+      font-size: 1.05rem;
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── NOTICIAS / ARTÍCULOS ── */
+    #noticias { background: var(--cream); }
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+    .article-card {
+      background: var(--white);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--light);
+      transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .article-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(15,42,63,0.1); }
+    .card-top {
+      background: var(--navy2);
+      padding: 1.4rem 1.4rem 1rem;
+      position: relative;
+    }
+    .card-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+    .card-top h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--white);
+      line-height: 1.2;
+    }
+    .card-body { padding: 1.25rem 1.4rem 1.5rem; flex: 1; }
+    .card-body p { font-size: 0.92rem; color: #4a5a68; line-height: 1.6; }
+    .card-icon {
+      position: absolute; top: 1rem; right: 1.2rem;
+      font-size: 2rem; opacity: 0.18;
+    }
+
+    /* ── GUÍAS ── */
+    #guias { background: var(--navy); }
+    #guias h2, #guias .section-label { color: var(--white); }
+    #guias .section-label { color: var(--amber); }
+    #guias .lead { color: rgba(255,255,255,0.6); }
+    .guide-list { display: flex; flex-direction: column; gap: 1px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); }
+    .guide-item {
+      background: rgba(255,255,255,0.04);
+      padding: 1.4rem 2rem;
+      display: flex; align-items: flex-start; gap: 1.5rem;
+      transition: background 0.2s;
+      cursor: default;
+    }
+    .guide-item:hover { background: rgba(245,166,35,0.07); }
+    .guide-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem; font-weight: 800;
+      color: var(--amber);
+      opacity: 0.5;
+      min-width: 2.5rem;
+      line-height: 1;
+      padding-top: 2px;
+    }
+    .guide-content h4 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 1.15rem;
+      color: var(--white); margin-bottom: 0.3rem;
+    }
+    .guide-content p { font-size: 0.9rem; color: rgba(255,255,255,0.55); line-height: 1.55; }
+
+    /* ── QUIÉNES SOMOS / MISIÓN / VISIÓN ── */
+    #nosotros { background: var(--cream); }
+    .mv-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 2.5rem;
+    }
+    .mv-card {
+      padding: 2rem;
+      border-radius: 10px;
+      border-left: 4px solid var(--amber);
+      background: var(--white);
+    }
+    .mv-card h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.35rem;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+    }
+    .mv-card p { font-size: 0.95rem; color: #4a5a68; line-height: 1.65; }
+    .nosotros-text { max-width: 700px; }
+    .nosotros-text p { color: #4a5a68; margin-bottom: 1rem; font-size: 0.97rem; }
+
+    /* ── REVISIÓN TÉCNICA BANNER ── */
+    .rt-banner {
+      background: linear-gradient(135deg, var(--navy2) 0%, var(--navy) 100%);
+      border-radius: 14px;
+      padding: 2.5rem 3rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 2rem;
+      margin: 4rem 0 0;
+    }
+    .rt-banner h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.7rem; font-weight: 800;
+      color: var(--white); margin-bottom: 0.5rem;
+    }
+    .rt-banner p { color: rgba(255,255,255,0.65); font-size: 0.92rem; }
+    .rt-table { border-collapse: collapse; min-width: 240px; }
+    .rt-table th, .rt-table td {
+      padding: 0.5rem 1rem; font-size: 0.82rem;
+      text-align: left;
+    }
+    .rt-table th { color: var(--amber); font-weight: 700; font-family: 'Barlow Condensed', sans-serif; font-size: 0.9rem; letter-spacing: 0.06em; }
+    .rt-table td { color: rgba(255,255,255,0.75); border-top: 1px solid rgba(255,255,255,0.07); }
+
+    /* ── POLÍTICA / PRIVACIDAD ── */
+    #privacidad { background: #EFF2F5; }
+    .policy-box {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 2.5rem 3rem;
+      border: 1px solid var(--light);
+    }
+    .policy-box h3 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.4rem;
+      color: var(--navy); margin: 2rem 0 0.6rem;
+    }
+    .policy-box h3:first-child { margin-top: 0; }
+    .policy-box p, .policy-box ul { font-size: 0.93rem; color: #4a5a68; line-height: 1.7; }
+    .policy-box ul { padding-left: 1.3rem; margin-top: 0.5rem; }
+    .policy-box ul li { margin-bottom: 0.3rem; }
+    .no-collect {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: #EAF7EF; border: 1px solid #A8D5B5;
+      border-radius: 8px; padding: 1rem 1.4rem;
+      margin: 1.5rem 0;
+    }
+    .no-collect .ico { font-size: 1.6rem; }
+    .no-collect p { font-size: 0.9rem; color: var(--green); font-weight: 600; margin: 0; }
+
+    /* ── CONTACTO ── */
+    #contacto { background: var(--navy); text-align: center; }
+    #contacto h2 { color: var(--white); }
+    #contacto .section-label { color: var(--amber); }
+    #contacto .lead { color: rgba(255,255,255,0.6); margin: 0 auto 2rem; }
+    .contact-card {
+      display: inline-flex; flex-direction: column; align-items: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(245,166,35,0.25);
+      border-radius: 14px;
+      padding: 2.5rem 4rem;
+      max-width: 420px; width: 100%;
+    }
+    .contact-card .mail-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+    .contact-card p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 1rem; }
+    .contact-card a {
+      color: var(--amber);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      border-bottom: 2px solid transparent;
+      transition: border-color 0.2s;
+    }
+    .contact-card a:hover { border-color: var(--amber); }
+    .contact-note {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.35);
+      max-width: 340px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: #081C2B;
+      padding: 2rem;
+      text-align: center;
+    }
+    footer p { font-size: 0.8rem; color: rgba(255,255,255,0.3); margin-bottom: 0.3rem; }
+    footer a { color: rgba(255,255,255,0.45); text-decoration: none; }
+    footer a:hover { color: var(--amber); }
+    .footer-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 1.3rem;
+      color: var(--amber); margin-bottom: 0.5rem;
+    }
+    .footer-logo span { color: rgba(255,255,255,0.5); }
+
+    /* ── DIVISOR ── */
+    .divider {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      border: none; margin: 0;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 3rem 1.5rem 2rem;
+        min-height: auto;
+      }
+      .hero-visual { display: none; }
+      .nav-links { display: none; }
+      .mv-grid { grid-template-columns: 1fr; }
+      .rt-banner { grid-template-columns: 1fr; }
+      .policy-box { padding: 1.5rem; }
+      .articles-grid { grid-template-columns: 1fr; }
+      section { padding: 3.5rem 1.25rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .needle { animation: none; transform: rotate(28deg); }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#inicio" class="nav-logo">FRExpress<span>CL</span></a>
+  <ul class="nav-links">
+    <li><a href="#noticias">Noticias</a></li>
+    <li><a href="#guias">Guías</a></li>
+    <li><a href="#nosotros">Quiénes Somos</a></li>
+    <li><a href="#privacidad">Privacidad</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="inicio" class="hero">
+  <div class="hero-text">
+    <p class="hero-eyebrow">Portal informativo · Chile</p>
+    <h1>Tu vehículo<br>bien cuidado,<br><em>tu seguridad</em><br>primero.</h1>
+    <p class="hero-sub">Información práctica y actualizada sobre mantenimiento vehicular para conductores en Chile. Sin publicidad. Sin recolección de datos. Solo contenido útil.</p>
+    <div class="badge-row">
+      <span class="badge">✔ Solo informativo</span>
+      <span class="badge">✔ Sin cookies</span>
+      <span class="badge">✔ Contenido gratuito</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="speedo-wrap">
+      <svg class="speedo-svg" viewBox="0 0 280 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Arco de fondo -->
+        <path d="M30 195 A110 110 0 1 1 250 195" stroke="rgba(255,255,255,0.07)" stroke-width="18" stroke-linecap="round" fill="none"/>
+        <!-- Arco de color (zona verde a rojo) -->
+        <path d="M30 195 A110 110 0 0 1 87 50" stroke="#1A7A4A" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M87 50 A110 110 0 0 1 193 50" stroke="#F5A623" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M193 50 A110 110 0 0 1 250 195" stroke="#C0392B" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <!-- Marcas de velocidad -->
+        <g stroke="rgba(255,255,255,0.4)" stroke-width="2">
+          <line x1="30" y1="195" x2="44" y2="195" transform="rotate(-115 140 195)"/>
+          <line x1="30" y1="195" x2="42" y2="195" transform="rotate(-92 140 195)"/>
+          <line x1="30" y1="195" x2="44" y2="195" transform="rotate(-69 140 195)"/>
+          <line x1="30" y1="195" x2="42" y2="195" transform="rotate(-46 140 195)"/>
+          <line x1="30" y1="195" x2="44" y2="195" transform="rotate(-23 140 195)"/>
+          <line x1="30" y1="195" x2="42" y2="195" transform="rotate(0 140 195)"/>
+          <line x1="30" y1="195" x2="44" y2="195" transform="rotate(23 140 195)"/>
+          <line x1="30" y1="195" x2="42" y2="195" transform="rotate(46 140 195)"/>
+          <line x1="30" y1="195" x2="44" y2="195" transform="rotate(69 140 195)"/>
+        </g>
+        <!-- Números velocímetro -->
+        <g font-family="Barlow Condensed, sans-serif" font-size="13" fill="rgba(255,255,255,0.5)" font-weight="700" text-anchor="middle">
+          <text x="30" y="175">0</text>
+          <text x="58" y="95">40</text>
+          <text x="122" y="42">80</text>
+          <text x="194" y="42">120</text>
+          <text x="240" y="100">160</text>
+          <text x="258" y="175">200</text>
+        </g>
+        <!-- Aguja -->
+        <g class="needle">
+          <line x1="140" y1="60" x2="140" y2="195" stroke="var(--amber)" stroke-width="3" stroke-linecap="round"/>
+          <polygon points="140,55 135,75 145,75" fill="var(--amber)"/>
+        </g>
+        <!-- Centro -->
+        <circle cx="140" cy="195" r="12" fill="var(--amber)"/>
+        <circle cx="140" cy="195" r="5" fill="var(--navy)"/>
+        <!-- Texto central -->
+        <text x="140" y="165" font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="800" fill="white" text-anchor="middle">km/h</text>
+      </svg>
+      <div class="speedo-label">Estado de tu vehículo</div>
+    </div>
+  </div>
+</section>
+
+<!-- AVISO -->
+<div class="aviso-info">
+  ⚠️ FRExpressCL es un sitio <strong>exclusivamente informativo</strong>. No ofrecemos servicios mecánicos, no vendemos productos y no recopilamos datos personales de ningún tipo. <a href="#privacidad">Ver política de privacidad</a>
+</div>
+
+<hr class="divider">
+
+<!-- NOTICIAS -->
+<section id="noticias">
+  <div class="container">
+    <p class="section-label">Actualidad 2025–2026</p>
+    <h2>Lo que está cambiando<br>en el mundo automotriz</h2>
+    <p class="lead">Tendencias, avances tecnológicos y novedades que todo conductor en Chile debería conocer este año.</p>
+
+    <div class="articles-grid">
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Electrificación</span>
+          <h3>El boom de los autos eléctricos e híbridos en Chile</h3>
+          <span class="card-icon">⚡</span>
+        </div>
+        <div class="card-body">
+          <p>Chile vivió un crecimiento histórico en la venta de vehículos eléctricos durante 2024, con más de 4.500 unidades vendidas, lo que representó un alza del 183% frente al año anterior. Los híbridos enchufables también marcaron récord. Para 2026, las proyecciones apuntan a superar las 320.000 unidades totales vendidas, con una participación cada vez mayor de la movilidad limpia. Solo en Santiago, la flota de buses eléctricos urbanos superó las 4.400 unidades a inicios de 2026. Este cambio trae consigo nuevas consideraciones de mantenimiento: la batería de alta tensión, los sistemas de carga y la gestión térmica requieren atención especializada que no siempre está disponible en talleres convencionales.</p>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Tecnología</span>
+          <h3>Vehículos definidos por software (SDV): ¿qué significa para el mantenimiento?</h3>
+          <span class="card-icon">💻</span>
+        </div>
+        <div class="card-body">
+          <p>Una de las grandes tendencias de 2025 es el auge de los Vehículos Definidos por Software (SDV). Cada vez más funciones del automóvil —desde la suspensión hasta el frenado— son controladas por módulos electrónicos que reciben actualizaciones remotas, similar a un smartphone. Esto significa que el "mantenimiento" ya no es solo cambiar aceite o pastillas: también involucra diagnósticos digitales con escáneres especializados y, en algunos casos, actualizaciones de firmware que solo pueden realizar talleres autorizados. La inteligencia artificial también está llegando a los sistemas de asistencia al conductor (ADAS), con funciones como frenado automático de emergencia, monitoreo de fatiga y asistente de mantenimiento de carril.</p>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Costos</span>
+          <h3>¿Por qué el mantenimiento se está volviendo más caro?</h3>
+          <span class="card-icon">📈</span>
+        </div>
+        <div class="card-body">
+          <p>La creciente complejidad electrónica de los vehículos modernos ha generado una escasez global de técnicos especializados, lo que eleva los costos de mano de obra. Un vehículo actual puede necesitar reparaciones que involucren módulos de control, sensores y componentes de alto costo, independientemente de si es eléctrico o de combustión interna. A esto se suma que fallos en el sistema de carga o en la gestión térmica de baterías no pueden resolverse en cualquier taller. Planificar el mantenimiento preventivo con anticipación es, más que nunca, la mejor estrategia para evitar reparaciones de emergencia que pueden superar fácilmente los $500.000 pesos chilenos.</p>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Conectividad</span>
+          <h3>Flotas conectadas e IA: el mantenimiento predictivo llega a Chile</h3>
+          <span class="card-icon">📡</span>
+        </div>
+        <div class="card-body">
+          <p>Las soluciones de gestión de flotas con inteligencia artificial están transformando el mantenimiento en Chile, especialmente en sectores como la minería y la construcción. Plataformas que antes solo monitoreaban camiones pesados ahora se extienden a los implementos y maquinaria asociada, permitiendo mantenimientos preventivos en tiempo real y visión completa de la operación en terreno. Para vehículos particulares, los sistemas OBD-II conectados a aplicaciones móviles permiten leer errores del motor y anticipar fallas antes de que se conviertan en problemas graves. Esta "telemática de consumo" es una tendencia que llegó para quedarse en el mercado chileno.</p>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Sostenibilidad</span>
+          <h3>Materiales reciclados y menor huella ambiental en el mantenimiento</h3>
+          <span class="card-icon">🌱</span>
+        </div>
+        <div class="card-body">
+          <p>La industria automotriz global está incorporando materiales reciclados y ecológicos tanto en la fabricación como en los repuestos. Esto incluye plásticos reciclados en piezas de carrocería, lubricantes bio-basados y neumáticos con menor huella de carbono. En Chile, la conciencia ambiental también está impulsando el uso de talleres con gestión adecuada de residuos (aceites usados, baterías, neumáticos). Al momento de llevar tu vehículo a mantención, preguntar si el taller tiene certificación de manejo de residuos peligrosos no solo es responsable: es un indicador de profesionalismo.</p>
+        </div>
+      </div>
+
+      <div class="article-card">
+        <div class="card-top">
+          <span class="card-tag">Mercado</span>
+          <h3>Autos usados: mantención, el factor clave antes de comprar</h3>
+          <span class="card-icon">🔍</span>
+        </div>
+        <div class="card-body">
+          <p>Según cifras de la Cámara de Comercio Automotriz de Chile (CAVEM), por cada vehículo nuevo inscrito en 2024 se transfirieron 3,3 vehículos usados, lo que refleja el peso enorme del mercado de segunda mano. Esto hace aún más relevante revisar el historial de mantenimiento antes de comprar un auto usado. Se recomienda solicitar el libro de servicios, verificar si tiene revisiones técnicas al día y, en lo posible, llevar el vehículo a un técnico de confianza antes de cerrar el trato. Un diagnóstico de pre-compra puede costar entre $15.000 y $40.000 pesos, pero puede ahorrarte varios millones en reparaciones futuras.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- GUÍAS -->
+<section id="guias">
+  <div class="container">
+    <p class="section-label">Guías prácticas</p>
+    <h2>Lo que debes revisar<br>en tu vehículo</h2>
+    <p class="lead">Una checklist básica de mantenimiento preventivo para conductores chilenos, especialmente antes de la Revisión Técnica.</p>
+
+    <div class="guide-list">
+      <div class="guide-item">
+        <span class="guide-num">01</span>
+        <div class="guide-content">
+          <h4>Sistema de frenos</h4>
+          <p>Verifica el nivel y estado del líquido de frenos, el grosor de las pastillas y el estado de los discos. Un sistema de frenos en mal estado es la causa número uno de rechazos en la Revisión Técnica y un factor de riesgo crítico en ruta. Cámbialo antes de que el desgaste sea visible a simple vista.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">02</span>
+        <div class="guide-content">
+          <h4>Neumáticos y presión</h4>
+          <p>Revisa el desgaste de la banda de rodadura (mínimo legal: 1,6 mm de profundidad), la presión correcta según el manual del fabricante y el estado de la llanta de repuesto. Los neumáticos con presión incorrecta aumentan el consumo de combustible hasta un 3% y reducen la estabilidad en curvas.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">03</span>
+        <div class="guide-content">
+          <h4>Sistema de luces</h4>
+          <p>Revisa que funcionen correctamente: luces altas, bajas, de freno, direccionales, luz de reversa y luz de tablero. Una bombilla quemada puede ser causal de rechazo en la Revisión Técnica y representa un peligro real para otros conductores durante la noche o en condiciones de baja visibilidad.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">04</span>
+        <div class="guide-content">
+          <h4>Aceite y filtros</h4>
+          <p>El cambio de aceite es la intervención de mantenimiento más frecuente y más importante. La mayoría de los vehículos en Chile requieren cambio cada 5.000 a 10.000 km, dependiendo del tipo de aceite y del uso. Reemplaza simultáneamente el filtro de aceite, y revisa también el filtro de aire y el filtro de habitáculo.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">05</span>
+        <div class="guide-content">
+          <h4>Niveles de líquidos</h4>
+          <p>Comprueba el nivel de refrigerante (jamás abras el tapón en caliente), líquido de dirección hidráulica, líquido de frenos y agua del limpiaparabrisas. Un motor sin refrigerante suficiente puede recalentarse en minutos y generar daños irreparables en la culata, con costos de reparación que superan fácilmente el millón de pesos.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">06</span>
+        <div class="guide-content">
+          <h4>Batería y sistema eléctrico</h4>
+          <p>Las baterías de plomo-ácido tienen una vida útil promedio de 3 a 5 años en Chile. Si el motor tarda en partir o las luces parpadean al arrancar, es señal de batería debilitada. En invierno, la capacidad de arranque disminuye hasta un 30%. Los alternadores y correas de transmisión también deben inspeccionarse periódicamente.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">07</span>
+        <div class="guide-content">
+          <h4>Emisiones contaminantes</h4>
+          <p>Chile exige certificado de emisiones para la Revisión Técnica. Un motor con bujías desgastadas, inyectores sucios o filtro de partículas saturado puede fallar este control. Se recomienda realizar un diagnóstico de emisiones al menos 2 semanas antes de la fecha de revisión para tener tiempo de corregir si es necesario.</p>
+        </div>
+      </div>
+      <div class="guide-item">
+        <span class="guide-num">08</span>
+        <div class="guide-content">
+          <h4>Dirección, suspensión y alineación</h4>
+          <p>Si el volante vibra a ciertas velocidades, el vehículo tira hacia un lado o escuchas golpes al pasar por baches, es momento de revisar la suspensión y la alineación. Una alineación incorrecta no solo desgasta los neumáticos irregularmente: también aumenta el consumo de combustible y puede volverte el manejo impredecible en carretera mojada.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Banner revisión técnica -->
+    <div class="rt-banner">
+      <div>
+        <h3>🗓 Calendario Revisión Técnica 2026</h3>
+        <p>En Chile, el mes de revisión técnica se determina por el último dígito de la patente. Circular sin revisión vigente puede implicar multas de entre 1 y 1,5 UTM (~$67.000–$101.000). Además, no podrás renovar el permiso de circulación.</p>
+      </div>
+      <table class="rt-table">
+        <thead>
+          <tr><th>Último dígito</th><th>Mes asignado</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>Enero</td></tr>
+          <tr><td>1 – 2</td><td>Febrero</td></tr>
+          <tr><td>3 – 4</td><td>Abril</td></tr>
+          <tr><td>5 – 6</td><td>Mayo – Junio</td></tr>
+          <tr><td>7 – 8</td><td>Julio – Agosto</td></tr>
+          <tr><td>9</td><td>Septiembre</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- QUIÉNES SOMOS -->
+<section id="nosotros">
+  <div class="container">
+    <p class="section-label">Sobre nosotros</p>
+    <h2>¿Quiénes somos?</h2>
+    <div class="nosotros-text">
+      <p>FRExpressCL es un sitio web informativo independiente, creado y administrado desde Chile, con el objetivo de entregar contenido claro, accesible y actualizado sobre el mantenimiento de vehículos para conductores chilenos.</p>
+      <p>No somos un taller mecánico, no vendemos repuestos, no ofrecemos servicios técnicos y no estamos asociados a ninguna marca comercial. Somos un espacio de divulgación donde recopilamos información de fuentes confiables para ayudar a los propietarios de vehículos a tomar mejores decisiones sobre el cuidado de sus autos.</p>
+      <p>Nuestro contenido es completamente gratuito y está orientado a conductores particulares, conductores de plataformas, dueños de flotas pequeñas y cualquier persona que quiera mantener su vehículo en buen estado sin perderse en tecnicismos.</p>
+    </div>
+    <div class="mv-grid">
+      <div class="mv-card">
+        <h3>🎯 Nuestra Misión</h3>
+        <p>Democratizar el acceso a información confiable sobre mantenimiento vehicular en Chile, ayudando a conductores a tomar decisiones informadas que prolonguen la vida útil de sus vehículos, reduzcan costos imprevistos y contribuyan a la seguridad vial del país.</p>
+      </div>
+      <div class="mv-card">
+        <h3>🔭 Nuestra Visión</h3>
+        <p>Convertirnos en el referente informativo de confianza para conductores chilenos que buscan orientación práctica sobre mantenimiento automotriz, adaptándonos a la rápida evolución tecnológica de la industria vehicular en Chile y en el mundo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- POLÍTICA DE PRIVACIDAD -->
+<section id="privacidad">
+  <div class="container">
+    <p class="section-label">Legal</p>
+    <h2>Política de Privacidad</h2>
+    <p class="lead">FRExpressCL no recopila ningún tipo de información personal de sus visitantes. Esta política explica en detalle cómo operamos.</p>
+
+    <div class="policy-box">
+
+      <div class="no-collect">
+        <span class="ico">🛡️</span>
+        <p>Este sitio NO recopila, almacena ni procesa ningún dato personal de sus visitantes. No hay formularios, cookies de seguimiento, ni analítica de usuarios.</p>
+      </div>
+
+      <h3>1. Naturaleza del sitio</h3>
+      <p>FRExpressCL es un sitio web estático de contenido informativo. No contamos con sistemas de registro de usuarios, áreas privadas, formularios de suscripción, ni mecanismos de autenticación de ningún tipo.</p>
+
+      <h3>2. Datos que NO recopilamos</h3>
+      <p>A diferencia de la mayoría de los sitios web, FRExpressCL no utiliza ninguno de los siguientes mecanismos de recolección de datos:</p>
+      <ul>
+        <li>Cookies de seguimiento o publicitarias</li>
+        <li>Herramientas de analítica web (como Google Analytics)</li>
+        <li>Píxeles de seguimiento de redes sociales</li>
+        <li>Formularios de registro o suscripción</li>
+        <li>Sistemas de comentarios que requieran identificación</li>
+        <li>Almacenamiento local en el navegador (localStorage)</li>
+      </ul>
+
+      <h3>3. Enlace de contacto por correo electrónico</h3>
+      <p>El único canal de contacto disponible en este sitio es nuestra dirección de correo electrónico. Si decides enviarnos un mensaje, el contenido de ese correo quedará en posesión de nuestro proveedor de correo (Gmail/Google). FRExpressCL no almacena ni comparte datos de contacto con terceros y no usará tu correo para enviarte comunicaciones no solicitadas.</p>
+
+      <h3>4. Publicidad</h3>
+      <p>FRExpressCL no incluye publicidad de terceros, redes publicitarias ni contenido patrocinado de ningún tipo. Todo el contenido publicado en este sitio es de carácter informativo y editorial.</p>
+
+      <h3>5. Contenido de terceros</h3>
+      <p>Este sitio puede incluir menciones o referencias a información publicada por instituciones públicas, organizaciones o medios de comunicación. Estas referencias son meramente informativas y no implican relación comercial ni de representación con dichas entidades.</p>
+
+      <h3>6. Limitación de responsabilidad</h3>
+      <p>La información publicada en FRExpressCL tiene carácter general y orientativo. No reemplaza la consulta con un técnico automotriz calificado. FRExpressCL no se hace responsable por decisiones técnicas o económicas tomadas con base en el contenido de este sitio.</p>
+
+      <h3>7. Cambios a esta política</h3>
+      <p>Cualquier actualización a esta política de privacidad será publicada en esta misma página. Al ser un sitio sin recolección de datos, los cambios no afectarán información previamente almacenada (porque no existe ninguna).</p>
+
+      <h3>8. Contacto sobre privacidad</h3>
+      <p>Si tienes consultas sobre esta política, puedes escribirnos a <strong>frexpresscl@gmail.com</strong>. Respondemos consultas en un plazo de 3 a 5 días hábiles.</p>
+
+      <p style="margin-top:1.5rem; font-size:0.82rem; color:#8a9aaa;">Última actualización: junio de 2026.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- CONTACTO -->
+<section id="contacto">
+  <div class="container" style="display:flex; flex-direction:column; align-items:center;">
+    <p class="section-label">Contacto</p>
+    <h2>¿Tienes una consulta<br>o sugerencia?</h2>
+    <p class="lead">Puedes escribirnos directamente. No tenemos formularios ni sistemas automáticos, solo una casilla de correo atendida por personas.</p>
+
+    <div class="contact-card">
+      <span class="mail-icon">✉️</span>
+      <p>Escríbenos a:</p>
+      <a href="mailto:frexpresscl@gmail.com">frexpresscl@gmail.com</a>
+      <p class="contact-note">Respondemos consultas informativas en un plazo de 3 a 5 días hábiles. No brindamos diagnósticos mecánicos ni asesoría técnica profesional.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">FRExpress<span>CL</span></div>
+  <p>Sitio informativo independiente sobre mantenimiento vehicular en Chile.</p>
+  <p>Sin fines comerciales · Sin publicidad · Sin recopilación de datos</p>
+  <p style="margin-top:0.8rem">
+    <a href="#privacidad">Política de Privacidad</a> &nbsp;·&nbsp;
+    <a href="#nosotros">Quiénes Somos</a> &nbsp;·&nbsp;
+    <a href="mailto:frexpresscl@gmail.com">Contacto</a>
+  </p>
+  <p style="margin-top:1rem; font-size:0.72rem; opacity:0.4;">© 2026 FRExpressCL. Contenido de carácter informativo y general. No reemplaza asesoría técnica profesional.</p>
+</footer>
+
+</body>
+</html>
